@@ -23,14 +23,19 @@ const config = {
   isDemo: APP_ENV === 'demo',
   port: int(env.PORT, 8080),
   host: env.HOST || '127.0.0.1',
-  publicUrl: (env.PUBLIC_URL || `http://localhost:${int(env.PORT, 8080)}`).replace(/\/$/, ''),
+  publicUrl: (env.PUBLIC_URL || env.RENDER_EXTERNAL_URL || `http://localhost:${int(env.PORT, 8080)}`).replace(/\/$/, ''),
   trustProxy: bool(env.TRUST_PROXY, false),
   databaseUrl: env.DATABASE_URL || (APP_ENV === 'test'
     ? 'postgres://davylen:davylen@127.0.0.1:5432/davylen_test'
     : 'postgres://davylen:davylen@127.0.0.1:5432/davylen_dev'),
   dbPoolMax: int(env.DB_POOL_MAX, 10),
   sessionSecret: env.SESSION_SECRET || 'dev-only-session-secret-change-me',
-  encryptionKey: Buffer.from(env.DATA_ENCRYPTION_KEY || DEV_KEY, 'base64'),
+  encryptionKey: (() => {
+    const k = Buffer.from(env.DATA_ENCRYPTION_KEY || DEV_KEY, 'base64');
+    // demo/test hosts may generate a key of another length: derive 32 bytes from it there.
+    // Production refuses to start unless the key is exactly 32 bytes (validateForProduction).
+    return k.length === 32 || APP_ENV === 'production' ? k : require('node:crypto').createHash('sha256').update(env.DATA_ENCRYPTION_KEY).digest();
+  })(),
   sessionDays: int(env.SESSION_DAYS, 30),
   storageDir: env.STORAGE_DIR || path.join(__dirname, '..', 'storage', APP_ENV),
   maxUploadMb: int(env.MAX_UPLOAD_MB, 25),
