@@ -1,0 +1,18 @@
+set -e
+D=$(cd "$(dirname "$0")" && pwd); R=$(cd $D/../.. && pwd); O=$D/out
+mkdir -p $O
+node $D/seed-node.js
+node $D/make-nl.js
+node $D/build.mjs
+npx --prefix $D esbuild $R/web/js/app.js --bundle --format=iife --minify --target=es2022 --outfile=$O/app.js --log-level=warning
+cp $D/src/index.html $D/src/app.html $D/src/demo-client.js $O/
+P=$D/node_modules/@electric-sql/pglite/dist; cp $P/pglite.wasm $P/pglite.data $P/initdb.wasm $O/
+mkdir -p $O/css $O/assets $O/shared $O/fonts $O/vendor/leaflet $O/vendor/markercluster $O/legal
+sed "s#url('/assets/#url('../assets/#g" $R/web/css/style.css > $O/css/style.css
+sed "s#url('/assets/#url('../assets/#g; s#url(/assets/#url(../assets/#g" $R/web/css/app.css > $O/css/app.css
+cp -r $R/web/assets/. $O/assets/; cp $R/shared/texts.js $O/shared/; cp $R/server/assets/fonts/*.ttf $O/fonts/
+cp -r $R/node_modules/leaflet/dist/. $O/vendor/leaflet/; cp -r $R/node_modules/leaflet.markercluster/dist/. $O/vendor/markercluster/
+cp -r $R/legal/. $O/legal/
+rm -f $O/vendor/leaflet/*.map $O/vendor/leaflet/leaflet-src* $O/vendor/markercluster/*.map $O/vendor/markercluster/*-src.js $O/legal/README.md
+mkdir -p $O/vendor/pdfjs; cp $D/node_modules/pdfjs-dist/build/pdf.min.js $D/node_modules/pdfjs-dist/build/pdf.worker.min.js $O/vendor/pdfjs/
+du -sh $O; find $O -type f | wc -l

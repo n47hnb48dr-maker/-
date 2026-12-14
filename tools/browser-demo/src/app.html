@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#183f3c">
+<title>Davylen</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
+<link rel="stylesheet" href="vendor/markercluster/MarkerCluster.Default.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/app.css">
+<style>
+#demo-sheet{position:fixed;inset:0;z-index:99999;display:grid;place-items:end center}
+#demo-sheet[hidden]{display:none}
+#demo-sheet .ds-back{position:absolute;inset:0;background:#0007}
+#demo-sheet .ds-card{position:relative;background:#fff;color:#1c2d28;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 18px 22px;max-height:88vh;overflow:auto;box-shadow:0 -6px 30px #0003}
+#demo-sheet h3{margin:6px 0 8px;font-size:20px}
+.ds-dim{color:#5f6d67;font-size:14px}
+.ds-big{font-size:30px;font-weight:800;margin:6px 0}
+.ds-mollie{font-weight:800;font-size:20px;letter-spacing:-.5px}
+.ds-mollie small{font-size:11px;font-weight:700;background:#ffe9b0;color:#6b4a00;border-radius:6px;padding:2px 6px;vertical-align:middle;margin-left:6px}
+</style>
+<script src="demo-client.js"></script>
+</head>
+<body>
+<a class="skip" href="#app">Naar de inhoud</a>
+<div id="envbanner" class="envbanner" role="note" hidden></div>
+<header id="head"></header>
+<main id="app" tabindex="-1" aria-live="polite"><div class="box empty"><p class="muted">Davylen…</p></div></main>
+<nav id="tabbar" class="tabbar" aria-label="Navigatie" hidden></nav>
+<dialog id="modal" aria-modal="true"><div id="sheet"></div></dialog>
+<div role="status" aria-live="polite" id="toast"></div>
+<div id="cookies" class="cookies" role="region" aria-label="Cookies" hidden></div>
+<button id="install" class="btn primary installbtn" data-act="install" hidden>Installeren</button>
+<script src="shared/texts.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script>window.__patchLeaflet()</script>
+<script src="vendor/markercluster/leaflet.markercluster.js"></script>
+<script src="nl.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

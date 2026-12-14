@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Davylen — демо приложения</title>
+<meta name="claude:search" content="Working demo of Davylen, a platform where painting companies in the Netherlands find work and subcontract each other. The real app runs inside the page on two simulated phones, client and contractor, with a built-in database, a demo mailbox and test-mode payments. Similar to a marketplace or job board app prototype.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1ec,#0d1614);--bar:#183f3c;--ink:light-dark(#1c2d28,#e6eee9);--card:light-dark(#fff,#16211e);--line:light-dark(#d5ddd2,#2a3a35);--mint:#daf19e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+header{background:var(--bar);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 10px;flex-wrap:wrap}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.3px;display:flex;align-items:center;gap:8px;margin-right:auto}
+.brand i{width:26px;height:26px;border-radius:7px;background:var(--mint);color:var(--bar);display:grid;place-items:center;font-style:normal;font-size:15px}
+.brand small{font-weight:500;color:#cfe0d9;font-size:12px}
+.seg{display:flex;background:#0f2e2b;border-radius:10px;padding:3px}
+.seg button{border:0;background:none;color:#d6e6df;font:600 14px system-ui;padding:8px 12px;border-radius:8px;min-height:38px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--mint);color:#183f3c}
+.tb{border:1px solid #ffffff40;background:none;color:#fff;font:600 14px system-ui;border-radius:9px;padding:8px 11px;min-height:38px;cursor:pointer;position:relative}
+.tb b{position:absolute;top:-5px;right:-5px;background:#e0663a;color:#fff;font-size:11px;border-radius:9px;padding:1px 5px}
+.tb:focus-visible,.seg button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+main{flex:1;display:flex;gap:18px;justify-content:center;padding:0;min-height:0}
+.phone{flex:1;display:flex;flex-direction:column;min-height:0;max-width:100%}
+.phone .label{display:none}
+.phone iframe{flex:1;border:0;width:100%;background:#f6f7f2}
+.phone[hidden]{display:none}
+@media(min-width:900px){
+  main{padding:14px}
+  .seg{display:none}
+  .phone{max-width:420px;display:flex!important}
+  .phone .label{display:block;text-align:center;font-weight:700;font-size:13px;margin-bottom:6px;color:var(--ink)}
+  .phone .label span{display:inline-block;padding:3px 12px;border-radius:12px;color:#fff}
+  .phone iframe{border-radius:26px;border:8px solid #1c2522;box-shadow:0 10px 40px #0003}
+}
+#load{position:fixed;inset:0;background:var(--bar);color:#fff;display:grid;place-items:center;z-index:9;text-align:center;padding:24px}
+#load h1{font-size:34px;line-height:1.05;margin:0 0 8px;letter-spacing:-1px}
+#load p{color:#cfe0d9;margin:6px 0}
+.bar{width:min(320px,80vw);height:8px;background:#ffffff22;border-radius:6px;overflow:hidden;margin:18px auto 8px}
+.bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .2s}
+#load .err{color:#ffd2c2}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0005}
+dialog::backdrop{background:#0008}
+.dlg{padding:18px 18px 14px;max-height:80vh;overflow:auto}
+.dlg h2{margin:0 0 10px;font-size:20px}
+.dlg p{margin:8px 0}
+.dlg .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px system-ui;border-radius:9px;padding:9px 13px;min-height:40px;cursor:pointer}
+.btn.p{background:#183f3c;border-color:#183f3c;color:#fff}
+.mail{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
+.mail .meta{font-size:12px;opacity:.75}
+.mail pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.45 system-ui;margin:8px 0;max-height:160px;overflow:auto}
+.dim{opacity:.75;font-size:13px}
+code{background:light-dark(#eef2ea,#22302c);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+ul{padding-left:20px;margin:6px 0}
+@media(max-width:560px){.brand span{display:none}header{padding:7px 8px;gap:6px;flex-wrap:nowrap}.seg button{padding:7px 9px;font-size:13px}.tb{padding:7px 8px;font-size:13px}#b-info{max-width:76px;line-height:1.1}}
+</style>
+</head>
+<body>
+<div id="load" role="status" aria-live="polite"><div>
+  <h1>Davylen</h1>
+  <p>Запускаю приложение прямо на этой странице: сервер и база данных PostgreSQL работают в браузере.</p>
+  <div class="bar"><i id="pbar"></i></div>
+  <p id="ptext">Загрузка…</p>
+</div></div>
+<header>
+  <div class="brand"><i>D</i><span>Davylen <small>демо</small></span></div>
+  <div class="seg" role="group" aria-label="Телефон">
+    <button id="s-client" aria-pressed="true">Заказчик</button>
+    <button id="s-contractor" aria-pressed="false">Исполнитель</button>
+  </div>
+  <button class="tb" id="b-mail">Почта<b id="mailn" hidden></b></button>
+  <button class="tb" id="b-info" aria-label="Вход и помощь">Вход и помощь</button>
+</header>
+<main id="phones">
+  <section class="phone" id="p-client"><div class="label"><span style="background:#2f6fd6">Телефон заказчика</span></div></section>
+  <section class="phone" id="p-contractor" hidden><div class="label"><span style="background:#d9692b">Телефон исполнителя</span></div></section>
+</main>
+<dialog id="dlg"><div class="dlg" id="dlgbody"></div></dialog>
+<script src="server.js"></script>
+<script>
+{
+const ROLES = {
+  client: { email: 'opdrachtgever@demo.davylen.nl', name: 'заказчика' },
+  contractor: { email: 'schilder@demo.davylen.nl', name: 'исполнителя' },
+};
+const PASSWORD = 'Demo-Davylen-2026';
+const jars = { client: {}, contractor: {} };
+const frames = {};
+const streams = new Map();
+let S;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+globalThis.__DEMO_FONTS = null;
+globalThis.__loadDemoFonts = async () => {
+  if (globalThis.__DEMO_FONTS) return;
+  const [r, b] = await Promise.all(['fonts/DejaVuSans.ttf', 'fonts/DejaVuSans-Bold.ttf'].map(async (f) => Buffer.from(await (await fetch(f)).arrayBuffer())));
+  globalThis.__DEMO_FONTS = { r, b };
+};
+
+function cookieHeader(role) { return Object.entries(jars[role]).map(([k, v]) => `${k}=${v}`).join('; '); }
+function keepCookies(role, cookies) {
+  for (const c of cookies || []) { if (!c.value || c.opts?.maxAge === 0) delete jars[role][c.name]; else jars[role][c.name] = c.value; }
+  try { sessionStorage.demoJars = JSON.stringify(jars); } catch { /* ignore */ }
+}
+async function api(role, p) {
+  const headers = { ...p.headers };
+  const ck = cookieHeader(role); if (ck) headers.cookie = ck;
+  let parts;
+  if (p.parts) parts = p.parts.map((x) => x.type === 'file'
+    ? { type: 'file', fieldname: x.fieldname, filename: x.filename, mimetype: x.mimetype, toBuffer: async () => Buffer.from(await x.blob.arrayBuffer()), file: null }
+    : { type: 'field', fieldname: x.fieldname, value: x.value });
+  let body;
+  if (p.body !== undefined) { try { body = JSON.parse(p.body); } catch { body = p.body; } }
+  const r = await S.handle({ method: p.method, url: p.url, headers, body, parts });
+  keepCookies(role, r.cookies);
+  if (/^\/api\/(auth|account)/.test(p.url) || p.method !== 'GET') setTimeout(mailCount, 50);
+  return { status: r.status, headers: r.headers, body: r.body instanceof Uint8Array ? new Uint8Array(r.body) : r.body };
+}
+const handlers = {
+  api,
+  async 'sse-open'(role, { sid }, src) {
+    const ck = cookieHeader(role);
+    const r = await S.handle({ method: 'GET', url: '/api/events', headers: ck ? { cookie: ck } : {} });
+    if (!r.hijacked) return false;
+    const send = (chunk) => { try { if (!src || src.closed) throw new Error('gone'); src.postMessage({ __demo: 'sse', sid, chunk }, '*'); } catch { r.raw.end(); streams.delete(sid); } };
+    for (const c of r.raw._chunks) send(c);
+    r.raw.onwrite = send;
+    streams.set(sid, r.raw);
+    return true;
+  },
+  async 'sse-close'(role, { sid }) { streams.get(sid)?.end(); streams.delete(sid); return true; },
+  async 'mollie-info'(role, { id }) { const p = S.mollie.payments.get(id); return p ? JSON.parse(JSON.stringify(p)) : null; },
+  async 'mollie-settle'(role, { id, status }) { S.mollie.settle(id, status); return true; },
+};
+addEventListener('message', async (e) => {
+  const m = e.data || {};
+  if (m.__demo !== 'req' || !handlers[m.type]) return;
+  const src = e.source;
+  try { const res = await handlers[m.type](m.role, m.payload, src); src?.postMessage({ __demo: 'res', id: m.id, res }, '*'); }
+  catch (err) { console.error(err); src?.postMessage({ __demo: 'res', id: m.id, error: String(err.message || err) }, '*'); }
+});
+
+async function login(role, email = ROLES[role].email) {
+  jars[role] = {};
+  const r = await S.handle({ method: 'POST', url: '/api/auth/login', headers: { 'x-requested-with': 'davylen' }, body: { email, password: PASSWORD } });
+  keepCookies(role, r.cookies);
+  return r.status < 400;
+}
+function show(role) {
+  for (const k of Object.keys(ROLES)) { $(`p-${k}`).hidden = k !== role; $(`s-${k}`).setAttribute('aria-pressed', String(k === role)); }
+}
+$('s-client').onclick = () => show('client');
+$('s-contractor').onclick = () => show('contractor');
+
+const dlg = $('dlg');
+function open(html) { $('dlgbody').innerHTML = html + '<div class="row"><button class="btn" data-close>Закрыть</button></div>'; dlg.showModal(); $('dlgbody').querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => dlg.close(); }); }
+dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+
+let seenMail = 0;
+async function mails() { return (await S.db.query(`SELECT id, to_email, subject, body, created_at FROM email_outbox ORDER BY id DESC LIMIT 30`)).rows; }
+async function mailCount() {
+  if (!S) return;
+  const n = (await S.db.query(`SELECT count(*)::int AS n FROM email_outbox WHERE id > $1`, [seenMail])).rows[0].n;
+  $('mailn').hidden = !n; $('mailn').textContent = n;
+}
+$('b-mail').onclick = async () => {
+  const list = await mails();
+  seenMail = list[0]?.id || seenMail; mailCount();
+  const links = (body) => [...new Set(String(body).match(/https:\/\/demo\.davylen\.local\/[^\s)]*/g) || [])];
+  open(`<h2>Демо-почта</h2><p class="dim">В демо письма никуда не отправляются: здесь видно всё, что сервер Davylen поставил в очередь на отправку. Ссылку из письма можно открыть на нужном телефоне.</p>
+    ${list.length ? list.map((m) => `<div class="mail"><div class="meta">${esc(m.to_email)} · ${esc(new Date(m.created_at).toLocaleString('ru-RU'))}</div><b>${esc(m.subject)}</b><pre>${esc(m.body)}</pre>
+      ${links(m.body).map((l) => `<div class="row"><button class="btn p" data-open="${esc(l)}" data-role="client">Открыть у заказчика</button><button class="btn p" data-open="${esc(l)}" data-role="contractor">Открыть у исполнителя</button></div>`).join('')}</div>`).join('') : '<p>Писем пока нет. Зарегистрируйте новый аккаунт — письмо с подтверждением появится здесь.</p>'}`);
+  $('dlgbody').querySelectorAll('[data-open]').forEach((b) => { b.onclick = () => { frames[b.dataset.role].contentWindow.postMessage({ __demo: 'open', href: b.dataset.open }, '*'); show(b.dataset.role); dlg.close(); }; });
+};
+const loginHtml = () => `<h2>Вход</h2><p>Демо-аккаунты (пароль у обоих <code>${PASSWORD}</code>):</p>
+    <ul><li>Заказчик: <code>${ROLES.client.email}</code></li><li>Исполнитель: <code>${ROLES.contractor.email}</code></li></ul>
+    <p>Можно выйти в приложении и войти вручную или зарегистрировать новую компанию — письмо с подтверждением придёт в «Почту».</p>
+    <div class="row"><button class="btn p" data-q="client">Быстрый вход: заказчик</button><button class="btn p" data-q="contractor">Быстрый вход: исполнитель</button></div>`;
+const wireLogin = () => {
+  $('dlgbody').querySelectorAll('[data-q]').forEach((b) => { b.onclick = async () => { await login(b.dataset.q); frames[b.dataset.q].contentWindow.postMessage({ __demo: 'reload' }, '*'); show(b.dataset.q); dlg.close(); }; });
+};
+$('b-info').onclick = () => { open(loginHtml() + `<h2 style="margin-top:18px">Что это</h2>
+  <p>Это настоящее приложение Davylen из репозитория, а не макет. Его сервер и база данных PostgreSQL запущены прямо на этой странице, поэтому всё работает без интернета и без хостинга.</p>
+  <ul>
+    <li>Два телефона: <b>заказчик</b> и <b>исполнитель</b>. Переключайтесь вверху; на широком экране видны оба. Сообщения и уведомления приходят на второй телефон сразу.</li>
+    <li>Попробуйте: исполнитель находит объект на карте и отправляет смету → заказчик соглашается → оба подписывают договор → заказчик платит аванс → работа, приёмка, отзывы.</li>
+    <li><b>Оплата</b> — тестовая среда: экран банка имитирован, настоящие деньги не списываются. Платёж засчитывается только после ответа (тестового) провайдера.</li>
+    <li><b>Письма</b> не отправляются — они в «Почте».</li>
+    <li><b>Карта</b> упрощена: подложку карты из интернета здесь загрузить нельзя.</li>
+    <li>Данные хранятся только в этой вкладке и сбрасываются при перезагрузке страницы.</li>
+  </ul>`); wireLogin(); };
+
+(async () => {
+  const TOTAL = 9.4e6 + 0.3e6 + 6.3e6 + 5.3e6;
+  S = window.__S = await DavylenServer.boot({ onProgress: (n) => { const pct = Math.min(99, Math.round((n / TOTAL) * 100)); $('pbar').style.width = pct + '%'; $('ptext').textContent = `Загрузка: ${(n / 1048576).toFixed(1)} из ~${(TOTAL / 1048576).toFixed(0)} МБ`; } });
+  $('ptext').textContent = 'Вхожу в демо-аккаунты…';
+  for (const role of Object.keys(ROLES)) await login(role);
+  const max = (await S.db.query('SELECT coalesce(max(id),0)::int AS m FROM email_outbox')).rows[0].m; seenMail = max;
+  for (const role of Object.keys(ROLES)) {
+    const f = document.createElement('iframe');
+    f.name = role; f.title = `Телефон ${ROLES[role].name}`; f.src = 'app.html#/orders';
+    $(`p-${role}`).appendChild(f); frames[role] = f;
+  }
+  $('load').remove();
+})().catch((e) => { console.error(e); $('ptext').innerHTML = `<span class="err">Не удалось запустить демо: ${esc(e.message)}</span>`; });
+}
+</script>
+</body>
+</html>
