@@ -258,6 +258,52 @@ async function main() {
     assert.strictEqual(saved.locale, 'uk', 'language choice is stored on the account (used for e-mails too)');
     await shot(B, '07-ukrainian');
 
+    step('the admin panel is separate: a normal user gets no access');
+    await A.goto(`${BASE}/admin/`);
+    await A.waitForSelector('text=Geen toegang');
+
+    step('the owner signs in to the admin panel with password and 2FA and reviews every section');
+    const { hashPassword, encrypt, newTotpSecret, totp } = require('../../server/lib/crypto');
+    const { DEFAULT_STAFF } = require('../../server/lib/permissions');
+    const secret = newTotpSecret();
+    await db.query(`INSERT INTO users(email, password_hash, name, platform_role, staff_permissions, email_verified_at, locale, totp_enabled, totp_secret_enc)
+      VALUES ('eigenaar@e2e.example', $1, 'Eigenaar', 'admin', $2, now(), 'nl', true, $3)`, [hashPassword(PASSWORD), DEFAULT_STAFF.admin, encrypt(secret)]);
+    const O = await device('O-admin', { viewport: { width: 1360, height: 900 } });
+    await O.goto(`${BASE}/admin/`);
+    await O.fill('form[data-form=admin-login] [name=email]', 'eigenaar@e2e.example');
+    await O.fill('form[data-form=admin-login] [name=password]', PASSWORD);
+    await submit(O, 'form[data-form=admin-login]');
+    await O.fill('form[data-form=admin-mfa] [name=code]', totp(secret));
+    await submit(O, 'form[data-form=admin-mfa]');
+    await O.waitForSelector('.adminnav');
+    await O.waitForSelector('text=Wachtrijen');
+    await shot(O, '08-admin-overview');
+    for (const tab of ['stats', 'verify', 'companies', 'users', 'payments', 'tariffs', 'settings', 'disputes', 'moderation', 'gdpr', 'audit', 'staff', 'exports']) {
+      await O.goto(`${BASE}/admin/#/${tab}`);
+      await O.waitForSelector(`.adminnav a.on[href="#/${tab}"]`);
+      await O.waitForSelector('.admincontent h1');
+    }
+    await O.goto(`${BASE}/admin/#/payments`);
+    await O.waitForSelector('text=Alleen inzien');
+    assert.ok(await O.locator('.admincontent tbody tr').count() >= 2, 'both provider-confirmed payments are listed');
+    await shot(O, '09-admin-payments');
+
+    step('the owner raises the base fee for new deals; the change is in the hash-chained audit log');
+    await O.goto(`${BASE}/admin/#/tariffs`);
+    await O.click('[data-act=setting-edit][data-key=default_fee_pct]');
+    await O.fill('form[data-form=setting-save] [name=value]', '12');
+    await submit(O, 'form[data-form=setting-save]');
+    await toastSays(O, /Opgeslagen/);
+    const fee = (await db.query(`SELECT value FROM platform_settings WHERE key = 'default_fee_pct'`)).rows[0];
+    assert.strictEqual(Number(fee.value), 12);
+    const signedFee = (await db.query('SELECT v.fee_pct FROM contracts k JOIN offer_versions v ON v.offer_id = k.offer_id ORDER BY v.version DESC LIMIT 1')).rows[0];
+    assert.strictEqual(Number(signedFee.fee_pct), 10, 'the signed deal keeps its fixed 10% fee');
+    await O.goto(`${BASE}/admin/#/audit`);
+    await O.waitForSelector('text=settings.changed');
+    await O.click('[data-act=audit-verify]');
+    await toastSays(O, /intact/);
+    await shot(O, '10-admin-audit');
+
     assert.deepStrictEqual(problems, [], 'no page errors, console errors or server errors');
     console.log(`\nE2E two-device scenario passed. Screenshots: ${SHOTS}`);
   } catch (e) {

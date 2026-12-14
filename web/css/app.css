@@ -231,3 +231,38 @@ dialog.wide #sheet { width: min(860px, 94vw); }
 .reviewline { border-bottom: 1px solid #f0f1f6; padding: 10px 0; }
 .reviewcomment { background: #f7f7fb; border-radius: 10px; padding: 8px 10px; font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* ── Owner/admin panel (/admin/) ── */
+.adminmark { font-size: 12px; font-weight: 700; color: var(--dim); margin-left: 6px; letter-spacing: .3px; text-transform: uppercase; }
+.adminlayout { display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: start; max-width: 1400px; margin: 0 auto; }
+.adminnav { display: grid; gap: 2px; position: sticky; top: 12px; background: #fff; border: 1px solid var(--line); border-radius: 15px; padding: 8px; }
+.adminnav a { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 9px; color: #444756; text-decoration: none; font-weight: 600; font-size: 14px; }
+.adminnav a .ico { width: 17px; height: 17px; }
+.adminnav a.on { background: #eef3e6; color: var(--brand); }
+.adminnav a.on:after { display: none; }
+.admincontent { display: grid; gap: 14px; min-width: 0; }
+.admincontent h1 { margin: 0; }
+.admincontent h2 { margin: 4px 0 0; font-size: 18px; }
+.adminfilter { flex-wrap: wrap; align-items: end; gap: 10px; }
+.adminfilter label { min-width: 150px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.kpi { background: #fff; border: 1px solid var(--line); border-radius: 13px; padding: 12px 14px; display: grid; gap: 3px; color: inherit; text-decoration: none; }
+.kpi strong { font-size: 24px; }
+.kpi small { color: var(--dim); font-size: 12.5px; }
+a.kpilink:hover { border-color: var(--brand); }
+.btn.small { min-height: 0; padding: 5px 10px; font-size: 13px; margin: 2px 0; }
+code.pre { white-space: pre-wrap; word-break: break-word; font-size: 12px; }
+code.pre.small { font-size: 11px; color: var(--dim); }
+.v-active, .v-paid, .v-published, .v-resolved, .v-actioned, .v-upheld, .v-completed, .v-done, .v-low { background: #e5f5ec; color: var(--good); }
+.v-open, .v-in_review, .v-escalated, .v-requested, .v-queued, .v-processing, .v-medium { background: #fff0df; color: var(--warn); }
+.v-failed, .v-hidden, .v-removed, .v-high, .v-expired, .v-canceled { background: #fdecea; color: var(--bad); }
+@media (max-width: 860px) {
+  .adminlayout { grid-template-columns: 1fr; }
+  .adminnav { position: static; display: flex; overflow-x: auto; }
+  .adminnav a { white-space: nowrap; }
+}
+.adminnav { height: auto; align-content: start; }
+.adminnav a { height: auto; }
+.admincontent .box { overflow-wrap: normal; }
+.admincontent td { overflow-wrap: normal; }
+.admincontent td small.mono, .admincontent td code { overflow-wrap: anywhere; }

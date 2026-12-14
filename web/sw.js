@@ -1,5 +1,5 @@
 // Davylen service worker: offline app shell, network-first API, web push.
-const VERSION = 'davylen-shell-v1';
+const VERSION = 'davylen-shell-v2';
 const SHELL = ['/', '/index.html', '/css/style.css', '/css/app.css', '/shared/texts.js', '/manifest.webmanifest',
   '/icons/icon.svg', '/icons/icon-192.png', '/vendor/leaflet/leaflet.css', '/vendor/leaflet/leaflet.js',
   '/vendor/markercluster/MarkerCluster.css', '/vendor/markercluster/MarkerCluster.Default.css', '/vendor/markercluster/leaflet.markercluster.js'];
@@ -17,6 +17,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   // API, documents and live events are never cached: they are private and must be fresh.
   if (url.pathname.startsWith('/api/')) return;
+  // The staff panel is never cached or served offline.
+  if (url.pathname.startsWith('/admin') || url.pathname === '/js/admin.js') return;
   // App code and styles: network first, cache as fallback (offline).
   e.respondWith(fetch(req).then((res) => {
     if (res.ok && (res.type === 'basic')) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
