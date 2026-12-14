@@ -10,7 +10,7 @@ P=$D/node_modules/@electric-sql/pglite/dist; cp $P/pglite.wasm $P/pglite.data $P
 mkdir -p $O/css $O/assets $O/shared $O/fonts $O/vendor/leaflet $O/vendor/markercluster $O/legal
 sed "s#url('/assets/#url('../assets/#g" $R/web/css/style.css > $O/css/style.css
 sed "s#url('/assets/#url('../assets/#g; s#url(/assets/#url(../assets/#g" $R/web/css/app.css > $O/css/app.css
-cp -r $R/web/assets/. $O/assets/; cp $R/shared/texts.js $O/shared/; cp $R/server/assets/fonts/*.ttf $O/fonts/
+rm -rf $O/assets; mkdir -p $O/assets; cp $R/web/assets/atelier.jpg $O/assets/; cp $R/shared/texts.js $O/shared/; cp $R/server/assets/fonts/*.ttf $O/fonts/
 cp -r $R/node_modules/leaflet/dist/. $O/vendor/leaflet/; cp -r $R/node_modules/leaflet.markercluster/dist/. $O/vendor/markercluster/
 cp -r $R/legal/. $O/legal/
 rm -f $O/vendor/leaflet/*.map $O/vendor/leaflet/leaflet-src* $O/vendor/markercluster/*.map $O/vendor/markercluster/*-src.js $O/legal/README.md
