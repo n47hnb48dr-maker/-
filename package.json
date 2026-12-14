@@ -1,0 +1,37 @@
+{
+  "name": "davylen",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Davylen — B2B-platform voor samenwerking tussen zelfstandige schildersbedrijven in Nederland",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "worker": "node server/worker.js",
+    "migrate": "node server/scripts/migrate.js",
+    "seed:demo": "node server/scripts/seed-demo.js",
+    "create-admin": "node server/scripts/create-admin.js",
+    "test": "npm run test:server && npm run test:web && npm run test:legacy",
+    "test:server": "node --test --test-concurrency=1 \"tests/server/*.test.js\"",
+    "test:web": "node --test \"tests/web/*.test.js\"",
+    "test:legacy": "cd legacy/prototype/dist && node ../tests/verify.cjs && node ../tests/i18n.cjs",
+    "test:e2e": "node tests/e2e/two-devices.e2e.js"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/multipart": "^10.1.10",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/static": "^11.0.0",
+    "fastify": "^5.12.9",
+    "leaflet": "^1.9.4",
+    "leaflet.markercluster": "^1.5.3",
+    "nodemailer": "^10.6.7",
+    "pdfkit": "^0.21.0",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
+    "web-push": "^4.0.0"
+  }
+}

@@ -1,0 +1,31 @@
+# Local/demo stack: PostgreSQL + web + worker. For production put a TLS reverse proxy in front
+# (see docs/DEPLOY.md) and keep secrets in .env (never in this file).
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: davylen
+      POSTGRES_USER: davylen
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-davylen}
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U davylen"], interval: 5s, retries: 10 }
+  web:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://davylen:${POSTGRES_PASSWORD:-davylen}@db:5432/davylen
+      WORKER_IN_PROCESS: "false"
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: [storage:/data/storage]
+    depends_on: { db: { condition: service_healthy } }
+  worker:
+    build: .
+    command: ["node", "server/worker.js"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://davylen:${POSTGRES_PASSWORD:-davylen}@db:5432/davylen
+    volumes: [storage:/data/storage]
+    depends_on: { db: { condition: service_healthy } }
+volumes:
+  dbdata:
+  storage:

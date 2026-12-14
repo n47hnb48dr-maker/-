@@ -1,0 +1,24 @@
+{
+  "name": "Davylen — samenwerking voor schildersbedrijven",
+  "short_name": "Davylen",
+  "description": "Platform voor samenwerking tussen zelfstandige schildersbedrijven in Nederland.",
+  "lang": "nl",
+  "start_url": "/#/map",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8f9fc",
+  "theme_color": "#183f3c",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Kaart", "url": "/#/map" },
+    { "name": "Mijn opdrachten", "url": "/#/orders" },
+    { "name": "Berichten", "url": "/#/chat" }
+  ]
+}
