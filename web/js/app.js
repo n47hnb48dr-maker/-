@@ -73,11 +73,15 @@ let es;
 function connectEvents() {
   if (!state.user || es || typeof EventSource === 'undefined') return;
   es = new EventSource('/api/events');
-  es.onmessage = (e) => {
+  const onEvent = (e) => {
     let ev; try { ev = JSON.parse(e.data); } catch { return; }
     if (ev.t === 'notification') liveNotification(ev.id);
     emit('live', ev);
   };
+  // The server names each event after its type (`event: notification`, `event: read`); only the
+  // `message` type reaches onmessage, so the others need their own listeners.
+  es.onmessage = onEvent;
+  for (const t of ['notification', 'read']) es.addEventListener(t, onEvent);
   es.onerror = () => { /* the browser reconnects automatically */ };
 }
 
@@ -87,7 +91,7 @@ async function liveNotification(id) {
   state.unread += 1; header();
   let n; try { n = (await get('/notifications')).find((x) => x.id === id); } catch { return; }
   if (!n) return;
-  if (window.DAVYLEN_TEXTS) toast(window.DAVYLEN_TEXTS.notification(n.type, LANG, n.data || {}));
+  if (window.DAVYLEN_TEXTS) toast(window.DAVYLEN_TEXTS.notification(n.type, LANG, n.data || {}), 'ok', { queue: true });
   const r = state.route || {};
   const busyTyping = document.activeElement?.closest('form') || $('#modal')?.open;
   if (r.name === 'job' && n.data?.jobId === r.args[0] && !busyTyping) render();

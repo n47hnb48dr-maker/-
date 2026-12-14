@@ -14,8 +14,11 @@ function render({ title, subtitle, watermark, sections = [], tables = [], footer
     doc.registerFont('r', FONT); doc.registerFont('b', BOLD);
     const mark = () => {
       if (!watermark) return;
+      // text() at a fixed position moves the cursor; keep it where the page content starts.
+      const { x, y } = doc;
       doc.save().font('b').fontSize(42).fillColor('#c43c3c').opacity(0.12).rotate(-35, { origin: [300, 420] }).text(watermark, 60, 400, { width: 500, align: 'center' }).restore();
       doc.opacity(1).fillColor('#222');
+      doc.x = x; doc.y = y;
     };
     mark(); doc.on('pageAdded', mark);
     doc.font('b').fontSize(18).fillColor('#183f3c').text(title);

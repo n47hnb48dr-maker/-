@@ -169,11 +169,15 @@ if (typeof document !== 'undefined') {
 
 // ── Toast & modal (prototype look) ──
 let toastTimer;
-export function toast(text, kind = 'ok') {
+const toastQueue = [];
+/** Shows a short message. With { queue: true } (live notifications) it waits until the message on screen has been read. */
+export function toast(text, kind = 'ok', { queue = false } = {}) {
   const t = $('#toast');
   if (!t) return;
+  if (queue && t.style.display === 'block') { if (toastQueue.length < 5) toastQueue.push([text, kind]); return; }
   t.textContent = text; t.className = kind === 'error' ? 'error' : ''; t.style.display = 'block';
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.style.display = 'none'; }, kind === 'error' ? 5000 : 2600);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.style.display = 'none'; const next = toastQueue.shift(); if (next) toast(...next); }, kind === 'error' ? 5000 : 2600);
 }
 export function modal(title, body, { wide = false } = {}) {
   const d = $('#modal');
