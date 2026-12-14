@@ -194,7 +194,7 @@ $('b-info').onclick = () => { open(loginHtml() + `<h2 style="margin-top:18px">Ч
   </ul>`); wireLogin(); };
 
 (async () => {
-  const TOTAL = 9.4e6 + 0.3e6 + 6.3e6 + 5.3e6;
+  const TOTAL = 9.4e6 + 0.3e6 + 8.4e6 + 7.0e6;
   S = window.__S = await DavylenServer.boot({ onProgress: (n) => { const pct = Math.min(99, Math.round((n / TOTAL) * 100)); $('pbar').style.width = pct + '%'; $('ptext').textContent = `Загрузка: ${(n / 1048576).toFixed(1)} из ~${(TOTAL / 1048576).toFixed(0)} МБ`; } });
   $('ptext').textContent = 'Вхожу в демо-аккаунты…';
   for (const role of Object.keys(ROLES)) await login(role);
