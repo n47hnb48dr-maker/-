@@ -1,6 +1,6 @@
 // Registration, e-mail verification, login (+2FA), password recovery, company invitations.
 import { T } from '../i18n.js';
-import { h, raw, route, form, action, post, get, state, loadMe, go, toast, field, icon, ApiError, $ } from '../core.js';
+import { h, raw, route, form, action, post, get, state, loadMe, go, toast, field, icon, ApiError, $, on } from '../core.js';
 
 const page = (title, sub, body) => h`<section class="authpage"><div class="authcard box"><span class="logo big">${icon('roller')}</span><h1>${title}</h1>${sub ? h`<p class="muted">${sub}</p>` : ''}${body}</div></section>`;
 const pwHint = () => T('Минимум 10 символов. Не используйте пароль от других сайтов.');
@@ -59,6 +59,23 @@ route('register', () => {
       <button class="btn primary" type="submit">${T('Зарегистрироваться')}</button>
     </form>
     <p><a href="#/login">${T('Уже есть аккаунт? Войти')}</a></p>`);
+});
+// Cloudflare Turnstile (only when TURNSTILE_SITEKEY is configured; the server verifies the token
+// with TURNSTILE_SECRET). Loaded on demand and rendered explicitly, because the app renders views itself.
+let turnstileLoading;
+function loadTurnstile() {
+  turnstileLoading ||= new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    s.async = true; s.onload = resolve; s.onerror = reject;
+    document.head.append(s);
+  });
+  return turnstileLoading;
+}
+on('rendered', async (r) => {
+  const el = r.name === 'register' && $('.cf-turnstile');
+  if (!el) return;
+  try { await loadTurnstile(); if (el.isConnected && !el.childElementCount) window.turnstile.render(el, { sitekey: el.dataset.sitekey, language: document.documentElement.lang }); } catch { /* the server reports a failed check */ }
 });
 form('register', async (d, f) => {
   const captchaToken = f.querySelector('[name="cf-turnstile-response"]')?.value;

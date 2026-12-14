@@ -198,7 +198,7 @@ action('review-appeal', (el) => modal(T('Оспорить отзыв'), h`<form 
 form('review-appeal', async (d, f) => { await post(`/reviews/${f.dataset.id}/appeal`, d); closeModal(); toast(T('Апелляция отправлена модератору')); });
 action('report-review', (el) => reportModal('review', el.dataset.id));
 action('chat-report-company', (el) => reportModal('company', el.dataset.id));
-function reportModal(type, id) {
+export function reportModal(type, id) {
   modal(T('Пожаловаться'), h`<form data-form="report-abuse" class="stack" data-type="${type}" data-id="${id}">${field(T('Причина'), h`<select name="reason">${opt('fraud', T('Мошенничество'))}${opt('spam', T('Спам'))}${opt('abuse', T('Оскорбления'))}${opt('illegal', T('Незаконный контент'))}${opt('other', T('Другое'))}</select>`)}${field(T('Комментарий'), raw('<textarea name="text" rows="3" maxlength="2000"></textarea>'))}<button class="btn primary" type="submit">${T('Отправить жалобу')}</button></form>`);
 }
 

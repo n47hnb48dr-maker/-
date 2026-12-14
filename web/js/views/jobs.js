@@ -3,6 +3,7 @@ import { T } from '../i18n.js';
 import { h, raw, route, action, form, change, get, post, patch, state, icon, money, fmtDate, fmtRange, modal, closeModal, field, opt, checked, keyrow, $, go, toast, upload, docUrl, can, today, addDays, esc, confirmBox, fromCents, toCents, ApiError } from '../core.js';
 import { tag, stageBar, catName, verifyBadge, LOCATION, SECTOR, BUILDING, SURFACES, WHO, PAY_STATUS, yesno } from '../ui.js';
 import { dealPanel } from './deal.js';
+import { reportModal } from './company.js';
 
 const MISSING = { title: 'Название', description: 'Описание', street: 'Улица и дом', postcode: 'Индекс', city: 'Город', start_date: 'Начало', end_date: 'Окончание', location_type: 'Тип работ', materials_by: 'Кто предоставляет материалы', equipment_by: 'Кто предоставляет оборудование', sector: 'Тип объекта', area: 'Площадь стен или потолков' };
 
@@ -75,6 +76,7 @@ form('job-save', async (d, f) => {
 });
 
 // ── Job page ──
+action('report-job', (el) => reportModal('job', el.dataset.id));
 route('job', async (id, sub, paymentId) => {
   // Return from the payment provider's checkout: ask the provider for the status (never assume "paid").
   if (sub === 'payment' && paymentId) {
@@ -90,7 +92,8 @@ route('job', async (id, sub, paymentId) => {
   const route = j.address_visible && j.lat ? `https://www.google.com/maps/dir/?api=1&destination=${j.lat},${j.lng}` : null;
   const html = h`
   <p><a href="${party ? '#/orders' : '#/map'}" class="back">← ${party ? T('Мои заказы') : T('К карте')}</a></p>
-  <div class="intro jobhead"><div>${tag(j.status)}<h1>${j.title}</h1><p>${j.number} · ${icon('pin')}${j.city} · ${icon('cal')}${fmtRange(j.start_date, j.end_date)}</p></div></div>
+  <div class="intro jobhead"><div>${tag(j.status)}<h1>${j.title}</h1><p>${j.number} · ${icon('pin')}${j.city} · ${icon('cal')}${fmtRange(j.start_date, j.end_date)}</p></div>
+    ${state.user && j.side !== 'client' ? h`<button class="btn" data-act="report-job" data-id="${j.id}">${icon('flag')}${T('Пожаловаться')}</button>` : ''}</div>
   ${party && j.status !== 'draft' && j.status !== 'cancelled' ? stageBar(j) : ''}
   <div class="jobgrid">
     <div class="stack">
