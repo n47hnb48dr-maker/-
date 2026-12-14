@@ -88,7 +88,7 @@ test('language detection defaults to Dutch', async () => {
 test('notification texts exist for all 9 languages', () => {
   const texts = require(path.join(root, 'shared', 'texts.js'));
   for (const l of ['nl', 'en', 'es', 'de', 'fr', 'ro', 'ru', 'uk', 'pl']) {
-    const s = texts.notification('offer.new', l, { title: 'X' });
-    assert.ok(typeof s === 'string' && s.length > 3, l);
+    const s = texts.notification('offer_received', l, { job: 'Kantoor', company: 'Schilder B' });
+    assert.ok(s.includes('Kantoor'), l);
   }
 });

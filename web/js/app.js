@@ -75,10 +75,23 @@ function connectEvents() {
   es = new EventSource('/api/events');
   es.onmessage = (e) => {
     let ev; try { ev = JSON.parse(e.data); } catch { return; }
-    if (ev.t === 'notification') { state.unread += 1; header(); if (ev.text) toast(ev.text); }
+    if (ev.t === 'notification') liveNotification(ev.id);
     emit('live', ev);
   };
   es.onerror = () => { /* the browser reconnects automatically */ };
+}
+
+// A notification arrived: show its text, and refresh the open job page when it concerns that job
+// (unless the user is typing in a form or has a dialog open).
+async function liveNotification(id) {
+  state.unread += 1; header();
+  let n; try { n = (await get('/notifications')).find((x) => x.id === id); } catch { return; }
+  if (!n) return;
+  if (window.DAVYLEN_TEXTS) toast(window.DAVYLEN_TEXTS.notification(n.type, LANG, n.data || {}));
+  const r = state.route || {};
+  const busyTyping = document.activeElement?.closest('form') || $('#modal')?.open;
+  if (r.name === 'job' && n.data?.jobId === r.args[0] && !busyTyping) render();
+  emit('notification', n);
 }
 
 async function refreshUnread() {
