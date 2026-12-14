@@ -11,6 +11,7 @@ const { cityPoint, sqlDistance } = require('../lib/geo');
 const { availability } = require('../lib/booking');
 const pdok = require('../integrations/pdok');
 const texts = require('../../shared/texts');
+const { feePctFor } = require('../lib/money');
 
 const LEGAL_FORMS = ['Eenmanszaak', 'BV', 'VOF', 'Maatschap', 'CV', 'NV', 'Coöperatie', 'Stichting', 'Other'];
 const companyFields = {
@@ -77,7 +78,8 @@ module.exports = async function routes(app) {
     const c = await db.one(db, `SELECT c.*, p.code AS plan_code, p.name AS plan_name FROM companies c LEFT JOIN plans p ON p.id = c.plan_id WHERE c.id = $1`, [req.params.id]);
     delete c.mollie_tokens_enc;
     const checks = await db.many(db, `SELECT id, kind, label, status, source, valid_until, note, document_id, updated_at FROM verification_checks WHERE company_id = $1 ORDER BY created_at`, [c.id]);
-    return { ...c, checks, public: await publicProfile(db, c.id) };
+    // Effective commission for new deals (plan / individual tariff / promo), shown before quoting.
+    return { ...c, checks, fee_pct: await feePctFor(db, c.id), public: await publicProfile(db, c.id) };
   });
 
   app.get('/companies/:id/public', idParam, async (req) => publicProfile(db, req.params.id));
@@ -154,7 +156,9 @@ module.exports = async function routes(app) {
   // Company locations are shown at city level only.
   function publicPoint(r) {
     const cp = cityPoint(r.city);
-    return { ...r, lat: cp?.lat ?? (r.lat && Math.round(r.lat * 50) / 50), lng: cp?.lng ?? (r.lng && Math.round(r.lng * 50) / 50) };
+    // Distances are rounded to 5 km so that several searches cannot be used to triangulate an address.
+    const km = r.distance_km == null ? null : Math.max(5, Math.round(r.distance_km / 5) * 5);
+    return { ...r, distance_km: km, lat: cp?.lat ?? (r.lat && Math.round(r.lat * 50) / 50), lng: cp?.lng ?? (r.lng && Math.round(r.lng * 50) / 50) };
   }
 
   // ── Members and limited staff rights ──

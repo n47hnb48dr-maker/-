@@ -51,7 +51,7 @@ async function build(opts = {}) {
         defaultSrc: ["'self'"],
         scriptSrc: ["'self'", ...(config.turnstile.siteKey ? ['https://challenges.cloudflare.com'] : [])],
         styleSrc: ["'self'", "'unsafe-inline'"],
-        imgSrc: ["'self'", 'data:', 'blob:', 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org'],
+        imgSrc: ["'self'", 'data:', 'blob:', new URL(config.map.tileUrl.replace(/\{[a-z]\}/g, '0')).origin],
         mediaSrc: ["'self'", 'blob:'],
         connectSrc: ["'self'"],
         frameSrc: config.turnstile.siteKey ? ['https://challenges.cloudflare.com'] : ["'none'"],

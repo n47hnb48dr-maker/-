@@ -39,6 +39,12 @@ const config = {
     smtpUrl: env.SMTP_URL || '',
     from: env.MAIL_FROM || 'Davylen <no-reply@davylen.example>',
   },
+  // Base map. Default: PDOK BRT-Achtergrondkaart (Dutch government, open data, CC BY 4.0 Kadaster).
+  map: {
+    tileUrl: env.MAP_TILE_URL || 'https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/{z}/{x}/{y}.png',
+    attribution: env.MAP_ATTRIBUTION || 'Kaartgegevens © Kadaster (BRT-Achtergrondkaart)',
+    maxZoom: int(env.MAP_MAX_ZOOM, 19),
+  },
   mollie: {
     apiUrl: (env.MOLLIE_API_URL || 'https://api.mollie.com').replace(/\/$/, ''),
     oauthUrl: (env.MOLLIE_OAUTH_URL || 'https://my.mollie.com/oauth2/authorize'),

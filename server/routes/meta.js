@@ -32,6 +32,7 @@ module.exports = async function routes(app) {
       payments: mollie.enabled(), paymentsTestmode: config.mollie.testmode, subscriptions: mollie.platformEnabled(),
       translation: deepl.enabled(), push: webpush.enabled(), kvk: kvk.enabled(), captcha: !!config.turnstile.siteKey,
     },
+    map: config.map,
     vapidPublicKey: config.vapid.publicKey || null,
     turnstileSiteKey: config.turnstile.siteKey || null,
   }));

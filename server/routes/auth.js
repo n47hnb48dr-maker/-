@@ -222,7 +222,10 @@ module.exports = async function routes(app) {
     const secret = newTotpSecret();
     await db.query('UPDATE users SET totp_secret_enc = $2 WHERE id = $1', [user.id, encrypt(secret)]);
     const label = encodeURIComponent(`Davylen:${user.email}`);
-    return { secret, otpauth: `otpauth://totp/${label}?secret=${secret}&issuer=Davylen&algorithm=SHA1&digits=6&period=30` };
+    const otpauth = `otpauth://totp/${label}?secret=${secret}&issuer=Davylen&algorithm=SHA1&digits=6&period=30`;
+    // QR code rendered on the server (no third-party QR service sees the secret).
+    const qrSvg = await require('qrcode').toString(otpauth, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });
+    return { secret, otpauth, qrSvg };
   });
 
   app.post('/auth/2fa/enable', body({ code: str(10) }, ['code']), async (req) => {

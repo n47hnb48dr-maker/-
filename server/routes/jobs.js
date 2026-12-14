@@ -270,7 +270,7 @@ module.exports = async function routes(app) {
       out.contract = await db.one(db, `SELECT id, number, status, current_version FROM contracts WHERE job_id = $1 AND status IN ('pending_signatures','signed') ORDER BY created_at DESC LIMIT 1`, [job.id]);
       out.booking = await db.one(db, `SELECT b.id, b.start_date, b.end_date, b.people, b.status, c.name AS crew_name FROM bookings b JOIN crews c ON c.id = b.crew_id WHERE b.job_id = $1 ORDER BY b.created_at DESC LIMIT 1`, [job.id]);
       out.booking_history = await db.many(db, `SELECT b.start_date, b.end_date, b.people, b.status, b.cancel_reason, b.created_at, k.trade_name AS contractor FROM bookings b JOIN crews c ON c.id = b.crew_id JOIN companies k ON k.id = c.company_id WHERE b.job_id = $1 AND b.status = 'cancelled' ORDER BY b.created_at`, [job.id]);
-      out.payments = await db.many(db, `SELECT id, kind, label, amount_cents, fee_cents, status, method, provider_mode, paid_at, refunded_cents, seq, change_order_id FROM payments WHERE job_id = $1 ORDER BY seq, created_at`, [job.id]);
+      out.payments = await db.many(db, `SELECT id, kind, label, amount_cents, fee_cents, status, due_on, method, provider_mode, paid_at, refunded_cents, seq, change_order_id FROM payments WHERE job_id = $1 ORDER BY seq, created_at`, [job.id]);
       out.schedule_changes = await db.many(db, 'SELECT * FROM schedule_changes WHERE job_id = $1 ORDER BY created_at DESC', [job.id]);
       out.change_orders = await db.many(db, 'SELECT * FROM change_orders WHERE job_id = $1 ORDER BY created_at DESC', [job.id]);
       out.cancellations = await db.many(db, 'SELECT * FROM cancellation_requests WHERE job_id = $1 ORDER BY created_at DESC', [job.id]);
