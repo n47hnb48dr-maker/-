@@ -13,9 +13,9 @@
     "migrate": "node server/scripts/migrate.js",
     "seed:demo": "node server/scripts/seed-demo.js",
     "create-admin": "node server/scripts/create-admin.js",
-    "test": "node --test --test-concurrency=1 tests/server/ tests/web/ && npm run test:legacy",
-    "test:server": "node --test --test-concurrency=1 tests/server/",
-    "test:web": "node --test tests/web/",
+    "test": "npm run test:server && npm run test:web && npm run test:legacy",
+    "test:server": "node --test --test-concurrency=1 \"tests/server/*.test.js\"",
+    "test:web": "node --test \"tests/web/*.test.js\"",
     "test:legacy": "cd legacy/prototype/dist && node ../tests/verify.cjs && node ../tests/i18n.cjs",
     "test:e2e": "node tests/e2e/two-devices.e2e.js"
   },

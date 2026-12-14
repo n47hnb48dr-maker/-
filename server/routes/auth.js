@@ -111,18 +111,24 @@ module.exports = async function routes(app) {
   });
 
   app.post('/auth/login', { config: strict, ...body({ email: str(254), password: str(200) }, ['email', 'password']) }, async (req, reply) => {
-    return db.tx(async (c) => {
+    // The failed-attempt counter is committed in its own transaction, so that the
+    // error response below does not roll it back.
+    const failed = await db.tx(async (c) => {
       const u = (await c.query(`SELECT * FROM users WHERE lower(email) = lower($1) AND status <> 'deleted'`, [req.body.email.trim()])).rows[0];
       const ok = verifyPassword(req.body.password, u ? u.password_hash : DUMMY_HASH);
-      if (u && u.locked_until && new Date(u.locked_until) > new Date()) fail('auth.locked', 429);
-      if (!u || !ok) {
-        if (u) {
-          await c.query(`UPDATE users SET failed_logins = failed_logins + 1,
-              locked_until = CASE WHEN failed_logins + 1 >= 5 THEN now() + interval '15 minutes' ELSE locked_until END WHERE id = $1`, [u.id]);
-          await audit(c, { user: u.id, action: 'auth.login_failed', entity: 'user', id: u.id, ip: req.ipHash });
-        }
-        fail('auth.invalid_credentials', 401);
+      if (u && u.locked_until && new Date(u.locked_until) > new Date()) return 'locked';
+      if (u && ok) return null;
+      if (u) {
+        await c.query(`UPDATE users SET failed_logins = failed_logins + 1,
+            locked_until = CASE WHEN failed_logins + 1 >= 5 THEN now() + interval '15 minutes' ELSE locked_until END WHERE id = $1`, [u.id]);
+        await audit(c, { user: u.id, action: 'auth.login_failed', entity: 'user', id: u.id, ip: req.ipHash });
       }
+      return 'invalid';
+    });
+    if (failed === 'locked') fail('auth.locked', 429);
+    if (failed) fail('auth.invalid_credentials', 401);
+    return db.tx(async (c) => {
+      const u = (await c.query(`SELECT * FROM users WHERE lower(email) = lower($1) AND status <> 'deleted'`, [req.body.email.trim()])).rows[0];
       if (u.status === 'blocked') fail('auth.blocked', 403);
       if (!u.email_verified_at) fail('auth.email_not_verified', 403);
       await c.query('UPDATE users SET failed_logins = 0, locked_until = NULL WHERE id = $1', [u.id]);

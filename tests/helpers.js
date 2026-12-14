@@ -115,6 +115,7 @@ async function company(c, db, { mode = 'both', tradeName, verified = true, city 
 /** Runs the Mollie Connect OAuth flow against the test double. */
 async function connect(c) {
   const r = await c.post('/api/payments/connect');
+  if (!r.body.url) throw new Error(`connect start failed ${r.status} ${JSON.stringify(r.body)}`);
   const state = new URL(r.body.url).searchParams.get('state');
   const cb = await c.get(`/api/payments/connect/callback?code=auth_code_test&state=${encodeURIComponent(state)}`, { raw: true });
   if (!String(cb.headers.location).includes('connected')) throw new Error(`connect failed: ${cb.headers.location}`);
@@ -156,6 +157,23 @@ async function bookedDeal(client, contractor, job, over = {}) {
   return { offer: o.body, contract: k, s1, s2 };
 }
 
+/** Runs a booked deal to the end: start, submit, acceptance, provider-confirmed payment (test double). */
+async function completedDeal(client, contractor, job) {
+  const d = await bookedDeal(client, contractor, job, { paymentSchedule: [{ kind: 'final', pct: 100, due: 'on_acceptance' }] });
+  await contractor.post(`/api/jobs/${job.id}/start`);
+  const ph = await contractor.upload(`/api/jobs/${job.id}/photos`);
+  await contractor.post(`/api/jobs/${job.id}/submit`, { text: 'Klaar', documentIds: [ph.body.id] });
+  const acc = await client.post(`/api/jobs/${job.id}/review`, { decision: 'accepted', checklist: [{ item: 'even_coverage', ok: true }], signerName: 'Opdrachtgever' });
+  if (acc.status !== 200) throw new Error(`acceptance failed ${JSON.stringify(acc.body)}`);
+  const pay = (await client.get(`/api/jobs/${job.id}`)).body.payments[0];
+  const co = await client.post(`/api/payments/${pay.id}/checkout`, {});
+  if (co.status !== 200) throw new Error(`checkout failed ${JSON.stringify(co.body)}`);
+  const ref = [...ctx.mollie.payments.keys()].pop();
+  ctx.mollie.settle(ref, 'paid');
+  await client.post(`/api/payments/${pay.id}/refresh`);
+  return { ...d, payment: pay, ref };
+}
+
 /** Promotes a user to staff with 2FA (required for staff). */
 async function makeStaff(c, db, role = 'admin', permissions = []) {
   const { totp } = require('../server/lib/crypto');
@@ -167,4 +185,4 @@ async function makeStaff(c, db, role = 'admin', permissions = []) {
   return c;
 }
 
-module.exports = { setup, teardown, Client, user, company, connect, publishedJob, bookedDeal, crewOf, makeStaff, jobBody, offerBody, day, lastToken, JPEG, PDF, http };
+module.exports = { setup, teardown, Client, user, company, connect, publishedJob, bookedDeal, completedDeal, crewOf, makeStaff, jobBody, offerBody, day, lastToken, JPEG, PDF, http };
